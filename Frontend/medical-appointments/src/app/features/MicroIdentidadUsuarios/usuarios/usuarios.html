@@ -1,0 +1,215 @@
+<div class="overlay" *ngIf="mostrarFormulario">
+  <div class="modal-usuario">
+    <div class="modal-header">
+      <div class="modal-marca">
+        <span class="mini-logo">
+          <i class="bi bi-person"></i>
+        </span>
+        <strong>Usuario</strong>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        (click)="cerrarFormulario()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <h2 *ngIf="modoFormulario === 'nuevo'">Registrar nuevo usuario</h2>
+    <h2 *ngIf="modoFormulario === 'ver'">Información del usuario</h2>
+    <h2 *ngIf="modoFormulario === 'editar'">Editar usuario</h2>
+
+    <p class="subtitulo" *ngIf="modoFormulario === 'nuevo'">
+      Complete la información del usuario
+    </p>
+    <p class="subtitulo" *ngIf="modoFormulario === 'ver'">
+      Consulte la información registrada
+    </p>
+    <p class="subtitulo" *ngIf="modoFormulario === 'editar'">
+      Modifique la información necesaria
+    </p>
+
+    <div class="form-grid">
+      <div class="campo">
+        <label>Nombres</label>
+        <input
+          type="text"
+          placeholder="Ingrese los nombres"
+          [(ngModel)]="nuevoUsuario.nombres"
+          [disabled]="modoFormulario === 'ver'">
+      </div>
+
+      <div class="campo">
+        <label>Apellidos</label>
+        <input
+          type="text"
+          placeholder="Ingrese los apellidos"
+          [(ngModel)]="nuevoUsuario.apellidos"
+          [disabled]="modoFormulario === 'ver'">
+      </div>
+
+      <div class="campo campo-completo">
+        <label>Correo electrónico</label>
+        <input
+          type="email"
+          placeholder="correo@ejemplo.com"
+          [(ngModel)]="nuevoUsuario.correo"
+          [disabled]="modoFormulario === 'ver'">
+      </div>
+
+      <div class="campo campo-completo" *ngIf="modoFormulario === 'nuevo'">
+        <label>Contraseña</label>
+        <input
+          type="password"
+          placeholder="Ingrese una contraseña"
+          [(ngModel)]="nuevoUsuario.password">
+      </div>
+
+      <div class="campo campo-completo">
+        <label>Rol</label>
+        <select
+          [(ngModel)]="nuevoUsuario.idRol"
+          [disabled]="modoFormulario === 'ver'">
+          <option [ngValue]="0">Seleccione un rol</option>
+          <option *ngFor="let rol of roles()" [ngValue]="rol.idRol">
+            {{ rol.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="campo campo-completo">
+        <label>Estado</label>
+        <select
+          [(ngModel)]="nuevoUsuario.estado"
+          [disabled]="modoFormulario === 'ver'">
+          <option [ngValue]="true">Activo</option>
+          <option [ngValue]="false">Inactivo</option>
+        </select>
+      </div>
+
+      <div class="campo campo-completo" *ngIf="modoFormulario !== 'nuevo'">
+        <label>Fecha de registro</label>
+        <input
+          type="text"
+          [value]="usuarioSeleccionado?.fechaRegistro | date:'dd/MM/yyyy HH:mm'"
+          disabled>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button
+        *ngIf="modoFormulario === 'ver'"
+        type="button"
+        class="btn-cancelar"
+        (click)="cerrarFormulario()">
+        Cerrar
+      </button>
+
+      <ng-container *ngIf="modoFormulario !== 'ver'">
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="guardando"
+          (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-guardar"
+          [disabled]="guardando"
+          (click)="guardarUsuario()">
+          <i class="bi bi-check-lg"></i>
+          {{
+            guardando
+              ? 'Guardando...'
+              : modoFormulario === 'nuevo'
+                ? 'Guardar'
+                : 'Guardar cambios'
+          }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<div class="tabla-contenedor">
+  <div class="tabla-header">
+    <div>
+      <h2>Usuarios</h2>
+      <p>
+        {{ totalRegistros }}
+        {{ totalRegistros === 1 ? 'usuario registrado' : 'usuarios registrados' }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo"
+      (click)="abrirNuevoUsuario()">
+      <i class="bi bi-person-plus"></i>
+      Nuevo usuario
+    </button>
+  </div>
+
+  <div class="tabla-responsive">
+    <table class="tabla-usuarios">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuario</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Fecha de registro</th>
+          <th class="columna-acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let usuario of usuarios()">
+          <td><span class="id-usuario">{{ usuario.idUsuario }}</span></td>
+          <td>
+            <div class="usuario-info">
+              <strong>{{ usuario.nombres }} {{ usuario.apellidos }}</strong>
+            </div>
+          </td>
+          <td>{{ usuario.correo }}</td>
+          <td><span class="rol">{{ obtenerNombreRol(usuario.idRol) }}</span></td>
+          <td>
+            <span
+              class="estado"
+              [class.estado-activo]="usuario.estado"
+              [class.estado-inactivo]="!usuario.estado">
+              {{ usuario.estado ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>{{ usuario.fechaRegistro | date:'dd/MM/yyyy' }}</td>
+          <td class="columna-acciones">
+            <app-botones-acciones
+              (ver)="verUsuario(usuario)"
+              (editar)="editarUsuario(usuario)"
+              (eliminar)="eliminarUsuario(usuario)">
+            </app-botones-acciones>
+          </td>
+        </tr>
+
+        <tr *ngIf="usuarios().length === 0">
+          <td colspan="7" class="sin-datos">
+            No hay usuarios registrados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion
+    [paginaActual]="paginaActual"
+    [tamanoPagina]="tamanoPagina"
+    [totalRegistros]="totalRegistros"
+    [totalPaginas]="totalPaginas"
+    nombreRegistros="usuarios"
+    (paginaCambiada)="cambiarPagina($event)"
+    (tamanoPaginaCambiado)="cambiarTamanoPagina($event)">
+  </app-paginacion>
+</div>

@@ -12,8 +12,8 @@ using Persistence.Data;
 namespace Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261123064042_ExpedientesClinicos")]
-    partial class ExpedientesClinicos
+    [Migration("20261130033509_InicialIdentidadUsuariosAWS")]
+    partial class InicialIdentidadUsuariosAWS
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

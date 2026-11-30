@@ -1,0 +1,369 @@
+<div class="overlay" *ngIf="mostrarFormularioRol">
+  <div class="modal-rol">
+    <div class="modal-header">
+      <strong>
+        <i class="bi bi-shield-lock"></i>
+        Administración de roles
+      </strong>
+
+      <button class="btn-cerrar" type="button" (click)="cerrarFormularioRol()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <h2>
+      {{
+        modoFormularioRol === 'nuevo'
+          ? 'Nuevo rol'
+          : modoFormularioRol === 'editar'
+            ? 'Editar rol'
+            : 'Información del rol'
+      }}
+    </h2>
+
+    <div class="formulario">
+      <div class="campo">
+        <label>Nombre del rol</label>
+        <input
+          type="text"
+          [(ngModel)]="nuevoRol.nombre"
+          [disabled]="modoFormularioRol === 'ver'"
+          placeholder="Ej. Administrador">
+      </div>
+
+      <div class="campo">
+        <label>Descripción</label>
+        <textarea
+          rows="3"
+          [(ngModel)]="nuevoRol.descripcion"
+          [disabled]="modoFormularioRol === 'ver'"
+          placeholder="Descripción del rol"></textarea>
+      </div>
+
+      <div class="campo">
+        <label>Estado</label>
+        <select
+          [(ngModel)]="nuevoRol.estado"
+          [disabled]="modoFormularioRol === 'ver'">
+          <option [ngValue]="true">Activo</option>
+          <option [ngValue]="false">Inactivo</option>
+        </select>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="btn-cancelar" (click)="cerrarFormularioRol()">
+          {{ modoFormularioRol === 'ver' ? 'Cerrar' : 'Cancelar' }}
+        </button>
+
+        <button
+          *ngIf="modoFormularioRol !== 'ver'"
+          type="button"
+          class="btn-guardar"
+          [disabled]="guardando"
+          (click)="guardarRol()">
+          {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" *ngIf="mostrarFormularioPermiso">
+  <div class="modal-rol">
+    <div class="modal-header">
+      <strong>
+        <i class="bi bi-key"></i>
+        Administración de permisos
+      </strong>
+
+      <button class="btn-cerrar" type="button" (click)="cerrarFormularioPermiso()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <h2>
+      {{
+        modoFormularioPermiso === 'nuevo'
+          ? 'Nuevo permiso'
+          : modoFormularioPermiso === 'editar'
+            ? 'Editar permiso'
+            : 'Información del permiso'
+      }}
+    </h2>
+
+    <div class="formulario">
+      <div class="campo">
+        <label>Nombre del permiso</label>
+        <input
+          type="text"
+          [(ngModel)]="nuevoPermiso.nombre"
+          [disabled]="modoFormularioPermiso === 'ver'"
+          placeholder="Ej. Ver pacientes">
+      </div>
+
+      <div class="campo">
+        <label>Descripción</label>
+        <textarea
+          rows="3"
+          [(ngModel)]="nuevoPermiso.descripcion"
+          [disabled]="modoFormularioPermiso === 'ver'"
+          placeholder="Descripción del permiso"></textarea>
+      </div>
+
+      <div class="campo">
+        <label>Estado</label>
+        <select
+          [(ngModel)]="nuevoPermiso.estado"
+          [disabled]="modoFormularioPermiso === 'ver'">
+          <option [ngValue]="true">Activo</option>
+          <option [ngValue]="false">Inactivo</option>
+        </select>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="btn-cancelar" (click)="cerrarFormularioPermiso()">
+          {{ modoFormularioPermiso === 'ver' ? 'Cerrar' : 'Cancelar' }}
+        </button>
+
+        <button
+          *ngIf="modoFormularioPermiso !== 'ver'"
+          type="button"
+          class="btn-guardar"
+          [disabled]="guardando"
+          (click)="guardarPermiso()">
+          {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tabla-contenedor">
+  <div class="tabla-header">
+    <div>
+      <h2>Roles y permisos</h2>
+      <p>Administración de accesos del sistema</p>
+    </div>
+  </div>
+
+  <div class="pestanas">
+    <button
+      type="button"
+      [class.activa]="pestana() === 'Roles'"
+      (click)="cambiarPestana('Roles')">
+      <i class="bi bi-shield-lock"></i>
+      Roles
+    </button>
+
+    <button
+      type="button"
+      [class.activa]="pestana() === 'Permisos'"
+      (click)="cambiarPestana('Permisos')">
+      <i class="bi bi-key"></i>
+      Permisos
+    </button>
+  </div>
+
+  <div *ngIf="pestana() === 'Roles'">
+    <div class="seccion-header">
+      <div>
+        <h3>Roles registrados</h3>
+        <p>{{ totalRegistros }} roles registrados</p>
+      </div>
+
+      <button class="btn-nuevo" type="button" (click)="abrirNuevoRol()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo rol
+      </button>
+    </div>
+
+    <div class="tabla-responsive">
+      <table class="tabla-datos">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Fecha de registro</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let rol of roles()">
+            <td><span class="id-registro">{{ rol.idRol }}</span></td>
+            <td><strong>{{ rol.nombre }}</strong></td>
+            <td>{{ rol.descripcion || 'Sin descripción' }}</td>
+            <td>
+              <span class="estado" [class.activo]="rol.estado" [class.inactivo]="!rol.estado">
+                {{ rol.estado ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>{{ rol.fechaRegistro | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div class="acciones-tabla">
+                <button class="accion ver" type="button" title="Ver" (click)="verRol(rol)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="accion editar" type="button" title="Editar" (click)="editarRol(rol)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="accion eliminar" type="button" title="Eliminar" (click)="eliminarRol(rol)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="cargando && roles().length === 0">
+            <td colspan="6" class="sin-datos">Cargando roles...</td>
+          </tr>
+
+          <tr *ngIf="!cargando && roles().length === 0">
+            <td colspan="6" class="sin-datos">No hay roles registrados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacion
+      [paginaActual]="paginaActual"
+      [tamanoPagina]="tamanoPagina"
+      [totalRegistros]="totalRegistros"
+      [totalPaginas]="totalPaginas"
+      nombreRegistros="roles"
+      (paginaCambiada)="cambiarPagina($event)"
+      (tamanoPaginaCambiado)="cambiarTamanoPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <div *ngIf="pestana() === 'Permisos'">
+    <div class="seccion-header">
+      <div>
+        <h3>Permisos registrados</h3>
+        <p>{{ permisos().length }} permisos cargados</p>
+      </div>
+
+      <button class="btn-nuevo" type="button" (click)="abrirNuevoPermiso()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo permiso
+      </button>
+    </div>
+
+    <div class="tabla-responsive">
+      <table class="tabla-datos">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let permiso of permisos()">
+            <td><span class="id-registro">{{ permiso.idPermiso }}</span></td>
+            <td><strong>{{ permiso.nombre }}</strong></td>
+            <td>{{ permiso.descripcion || 'Sin descripción' }}</td>
+            <td>
+              <span class="estado" [class.activo]="permiso.estado" [class.inactivo]="!permiso.estado">
+                {{ permiso.estado ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>
+              <div class="acciones-tabla">
+                <button class="accion ver" type="button" title="Ver" (click)="verPermiso(permiso)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="accion editar" type="button" title="Editar" (click)="editarPermiso(permiso)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="accion eliminar" type="button" title="Eliminar" (click)="eliminarPermiso(permiso)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="cargandoPermisos && permisos().length === 0">
+            <td colspan="5" class="sin-datos">Cargando permisos...</td>
+          </tr>
+
+          <tr *ngIf="!cargandoPermisos && permisos().length === 0">
+            <td colspan="5" class="sin-datos">No hay permisos registrados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="asignacion-contenedor">
+      <div class="asignacion-header">
+        <div>
+          <h3>Asignación de permisos</h3>
+          <p>Seleccione los permisos que tendrá cada rol.</p>
+        </div>
+      </div>
+
+      <div class="campo selector-rol">
+        <label>Seleccionar rol</label>
+        <select
+          [ngModel]="idRolAsignacion"
+          (ngModelChange)="seleccionarRolAsignacion($event)">
+          <option [ngValue]="0">Seleccione un rol</option>
+          <option
+            *ngFor="let rol of roles()"
+            [ngValue]="rol.idRol"
+            [disabled]="!rol.estado">
+            {{ rol.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div *ngIf="idRolAsignacion > 0">
+        <div class="contador-permisos">
+          <span>{{ permisosSeleccionados().length }} permisos seleccionados</span>
+        </div>
+
+        <div *ngIf="cargandoAsignaciones" class="sin-datos">
+          Cargando permisos asignados...
+        </div>
+
+        <div class="lista-permisos" *ngIf="!cargandoAsignaciones">
+          <label class="permiso-item" *ngFor="let permiso of permisos()">
+            <input
+              type="checkbox"
+              [checked]="permisosSeleccionados().includes(permiso.idPermiso)"
+              (change)="alternarPermiso(permiso.idPermiso, $any($event.target).checked)">
+            <span class="permiso-info">
+              <strong>{{ permiso.nombre }}</strong>
+              <small>{{ permiso.descripcion || 'Sin descripción' }}</small>
+            </span>
+            <span class="estado" [class.activo]="permiso.estado" [class.inactivo]="!permiso.estado">
+              {{ permiso.estado ? 'Activo' : 'Inactivo' }}
+            </span>
+          </label>
+
+          <div *ngIf="permisos().length === 0" class="sin-datos">
+            No hay permisos disponibles.
+          </div>
+        </div>
+
+        <div class="acciones-asignacion">
+          <button
+            type="button"
+            class="btn-guardar"
+            [disabled]="guardando || cargandoAsignaciones"
+            (click)="guardarAsignaciones()">
+            <i class="bi bi-check-lg"></i>
+            {{ guardando ? 'Guardando...' : 'Guardar asignación' }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="idRolAsignacion === 0" class="sin-datos">
+        Seleccione un rol para administrar sus permisos.
+      </div>
+    </div>
+  </div>
+</div>

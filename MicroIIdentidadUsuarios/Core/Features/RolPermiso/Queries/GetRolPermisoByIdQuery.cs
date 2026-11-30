@@ -25,10 +25,14 @@ namespace Core.feature.RolPermiso.Queries
             GetRolPermisoByIdQuery request,
             CancellationToken cancellationToken)
         {
+            if (request.IdRol <= 0 || request.IdPermiso <= 0)
+                return null;
+
             return await _repository.GetOneByAsync(
                 x => x.IdRol == request.IdRol &&
                      x.IdPermiso == request.IdPermiso,
-                cancellationToken: cancellationToken);
+                true,
+                cancellationToken);
         }
     }
 }

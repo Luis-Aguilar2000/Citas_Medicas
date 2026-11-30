@@ -1,18 +1,23 @@
+
 <aside class="sidebar" [class.colapsado]="colapsado">
+
   <!-- HEADER -->
   <div class="sidebar-header">
     <button type="button" class="btn-menu" (click)="toggleSidebar()">
       <i class="bi bi-list"></i>
     </button>
+
     <div class="logo" *ngIf="!colapsado">CM</div>
+
     <div class="nombre-sistema" *ngIf="!colapsado">
-      <strong>Citas Médicas</strong>
+      <strong>Citas Medicas</strong>
     </div>
   </div>
 
-  <!-- MENÚ -->
+  <!-- MENU -->
   <nav class="menu">
-    <!-- DASHBOARD -->
+
+    <!-- INICIO -->
     <div class="menu-contenedor">
       <a
         routerLink="/inicio"
@@ -30,9 +35,11 @@
       class="menu-contenedor"
       (pointerenter)="abrirFlotante('pacientes')"
       (pointerleave)="programarCierre()">
+
       <button type="button" class="menu-item" (click)="togglePacientes()">
         <i class="bi bi-calendar2-check"></i>
         <span *ngIf="!colapsado">Pacientes y Agendas</span>
+
         <i
           *ngIf="!colapsado"
           class="bi flecha"
@@ -41,43 +48,48 @@
         </i>
       </button>
 
-      <!-- SUBMENÚ NORMAL -->
       <div class="submenu" *ngIf="!colapsado && pacientesAbierto">
         <a routerLink="/pacientes" routerLinkActive="activo-sub" [routerLinkActiveOptions]="{ exact: true }">Pacientes</a>
         <a routerLink="/consultorios" routerLinkActive="activo-sub">Consultorios</a>
-        <a routerLink="/horarios-medicos" routerLinkActive="activo-sub">Horarios Médicos</a>
+        <a routerLink="/horarios-medicos" routerLinkActive="activo-sub">Horarios Medicos</a>
         <a routerLink="/agenda-citas" routerLinkActive="activo-sub">Agenda y Citas</a>
         <a routerLink="/turnos" routerLinkActive="activo-sub">Turnos</a>
       </div>
 
-      <!-- MENÚ FLOTANTE -->
       <div
         class="menu-flotante"
         [class.cerrando]="cerrandoFlotante"
         *ngIf="colapsado && menuFlotante === 'pacientes'"
         (pointerenter)="mantenerFlotante()"
         (pointerleave)="programarCierre()">
+
         <div class="menu-flotante-titulo">Pacientes y Agendas</div>
+
         <a routerLink="/pacientes" routerLinkActive="activo-flotante" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrarFlotante()">
           <i class="bi bi-people"></i>
           <span>Pacientes</span>
         </a>
+
         <a routerLink="/consultorios" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-building"></i>
           <span>Consultorios</span>
         </a>
+
         <a routerLink="/horarios-medicos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-clock"></i>
-          <span>Horarios Médicos</span>
+          <span>Horarios Medicos</span>
         </a>
+
         <a routerLink="/agenda-citas" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-calendar-check"></i>
           <span>Agenda y Citas</span>
         </a>
+
         <a routerLink="/turnos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-ticket-perforated"></i>
           <span>Turnos</span>
         </a>
+
       </div>
     </div>
 
@@ -86,9 +98,11 @@
       class="menu-contenedor"
       (pointerenter)="abrirFlotante('identidad')"
       (pointerleave)="programarCierre()">
+
       <button type="button" class="menu-item" (click)="toggleIdentidad()">
         <i class="bi bi-person-badge"></i>
         <span *ngIf="!colapsado">Identidad - Usuarios</span>
+
         <i
           *ngIf="!colapsado"
           class="bi flecha"
@@ -97,49 +111,59 @@
         </i>
       </button>
 
-      <!-- SUBMENÚ NORMAL -->
+      <!-- SUBMENU NORMAL -->
       <div class="submenu" *ngIf="!colapsado && identidadAbierto">
-        <a routerLink="/usuarios" routerLinkActive="activo-sub">Usuarios</a>
-        <a routerLink="/roles" routerLinkActive="activo-sub">Roles y Permisos</a>
-        <a routerLink="/medicos" routerLinkActive="activo-sub">Médicos</a>
-        <a routerLink="/especialidades" routerLinkActive="activo-sub">Especialidades</a>
+        <a routerLink="/usuarios" routerLinkActive="activo-sub">
+          Usuarios
+        </a>
+
+        <a routerLink="/roles-permisos" routerLinkActive="activo-sub">
+          Roles y Permisos
+        </a>
+
+        <a routerLink="/medico-especialidad" routerLinkActive="activo-sub">
+          Medicos y Especialidades
+        </a>
       </div>
 
-      <!-- MENÚ FLOTANTE -->
+      <!-- MENU FLOTANTE -->
       <div
         class="menu-flotante"
         [class.cerrando]="cerrandoFlotante"
         *ngIf="colapsado && menuFlotante === 'identidad'"
         (pointerenter)="mantenerFlotante()"
         (pointerleave)="programarCierre()">
-        <div class="menu-flotante-titulo">Identidad y Usuarios</div>
+
+        <div class="menu-flotante-titulo">Identidad - Usuarios</div>
+
         <a routerLink="/usuarios" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-person"></i>
           <span>Usuarios</span>
         </a>
-        <a routerLink="/roles" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
-          <i class="bi bi-person-gear"></i>
+
+        <a routerLink="/roles-permisos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
+          <i class="bi bi-shield-lock"></i>
           <span>Roles y Permisos</span>
         </a>
-        <a routerLink="/medicos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
+
+        <a routerLink="/medico-especialidad" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-person-vcard"></i>
-          <span>Médicos</span>
+          <span>Medicos y Especialidades</span>
         </a>
-        <a routerLink="/especialidades" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
-          <i class="bi bi-clipboard2-pulse"></i>
-          <span>Especialidades</span>
-        </a>
+
       </div>
     </div>
 
-    <!-- EXPEDIENTES CLÍNICOS -->
+    <!-- EXPEDIENTES CLINICOS -->
     <div
       class="menu-contenedor"
       (pointerenter)="abrirFlotante('expedientes')"
       (pointerleave)="programarCierre()">
+
       <button type="button" class="menu-item" (click)="toggleExpedientes()">
         <i class="bi bi-folder2-open"></i>
-        <span *ngIf="!colapsado">Expedientes Clínicos</span>
+        <span *ngIf="!colapsado">Expedientes Clinicos</span>
+
         <i
           *ngIf="!colapsado"
           class="bi flecha"
@@ -148,7 +172,6 @@
         </i>
       </button>
 
-      <!-- SUBMENÚ NORMAL -->
       <div class="submenu" *ngIf="!colapsado && expedientesAbierto">
         <a routerLink="/expediente-clinico" routerLinkActive="activo-sub">Expedientes</a>
         <a routerLink="/atenciones" routerLinkActive="activo-sub">Atenciones</a>
@@ -156,30 +179,35 @@
         <a routerLink="/sintomas" routerLinkActive="activo-sub">Sintomas</a>
       </div>
 
-      <!-- MENÚ FLOTANTE -->
       <div
         class="menu-flotante"
         [class.cerrando]="cerrandoFlotante"
         *ngIf="colapsado && menuFlotante === 'expedientes'"
         (pointerenter)="mantenerFlotante()"
         (pointerleave)="programarCierre()">
-        <div class="menu-flotante-titulo">Expedientes Clínicos</div>
+
+        <div class="menu-flotante-titulo">Expedientes Clinicos</div>
+
         <a routerLink="/expediente-clinico" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-folder2"></i>
           <span>Expedientes</span>
         </a>
+
         <a routerLink="/atenciones" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-clipboard2-pulse"></i>
           <span>Atenciones</span>
         </a>
-        <a routerLink="/diagosticos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
+
+        <a routerLink="/diagnosticos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-clipboard2-pulse"></i>
           <span>Diagnosticos</span>
         </a>
+
         <a routerLink="/sintomas" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-clipboard2-pulse"></i>
           <span>Sintomas</span>
         </a>
+
       </div>
     </div>
 
@@ -188,9 +216,11 @@
       class="menu-contenedor"
       (pointerenter)="abrirFlotante('tratamientos')"
       (pointerleave)="programarCierre()">
+
       <button type="button" class="menu-item" (click)="toggleTratamientos()">
         <i class="bi bi-capsule"></i>
         <span *ngIf="!colapsado">Tratamientos - Lab</span>
+
         <i
           *ngIf="!colapsado"
           class="bi flecha"
@@ -199,44 +229,49 @@
         </i>
       </button>
 
-      <!-- SUBMENÚ NORMAL -->
       <div class="submenu" *ngIf="!colapsado && tratamientosAbierto">
         <a routerLink="/medicamentos" routerLinkActive="activo-sub">Medicamentos</a>
         <a routerLink="/prescripciones" routerLinkActive="activo-sub">Prescripciones</a>
         <a routerLink="/estudios" routerLinkActive="activo-sub">Estudios / Laboratorio</a>
       </div>
 
-      <!-- MENÚ FLOTANTE -->
       <div
         class="menu-flotante"
         [class.cerrando]="cerrandoFlotante"
         *ngIf="colapsado && menuFlotante === 'tratamientos'"
         (pointerenter)="mantenerFlotante()"
         (pointerleave)="programarCierre()">
+
         <div class="menu-flotante-titulo">Tratamientos y Lab</div>
+
         <a routerLink="/medicamentos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-capsule-pill"></i>
           <span>Medicamentos</span>
         </a>
+
         <a routerLink="/prescripciones" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-file-medical"></i>
           <span>Prescripciones</span>
         </a>
+
         <a routerLink="/estudios" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-clipboard2-data"></i>
           <span>Estudios / Laboratorio</span>
         </a>
+
       </div>
     </div>
 
-    <!-- FACTURACIÓN -->
+    <!-- FACTURACION -->
     <div
       class="menu-contenedor"
       (pointerenter)="abrirFlotante('facturacion')"
       (pointerleave)="programarCierre()">
+
       <button type="button" class="menu-item" (click)="toggleFacturacion()">
         <i class="bi bi-receipt"></i>
-        <span *ngIf="!colapsado">Facturación</span>
+        <span *ngIf="!colapsado">Facturacion</span>
+
         <i
           *ngIf="!colapsado"
           class="bi flecha"
@@ -245,56 +280,62 @@
         </i>
       </button>
 
-      <!-- SUBMENÚ NORMAL -->
       <div class="submenu" *ngIf="!colapsado && facturacionAbierto">
         <a routerLink="/servicios" routerLinkActive="activo-sub">Servicios</a>
         <a routerLink="/facturas" routerLinkActive="activo-sub">Facturas</a>
         <a routerLink="/pagos" routerLinkActive="activo-sub">Pagos</a>
       </div>
 
-      <!-- MENÚ FLOTANTE -->
       <div
         class="menu-flotante"
         [class.cerrando]="cerrandoFlotante"
         *ngIf="colapsado && menuFlotante === 'facturacion'"
         (pointerenter)="mantenerFlotante()"
         (pointerleave)="programarCierre()">
-        <div class="menu-flotante-titulo">Facturación</div>
+
+        <div class="menu-flotante-titulo">Facturacion</div>
+
         <a routerLink="/servicios" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-list-check"></i>
           <span>Servicios</span>
         </a>
+
         <a routerLink="/facturas" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-receipt-cutoff"></i>
           <span>Facturas</span>
         </a>
+
         <a routerLink="/pagos" routerLinkActive="activo-flotante" (click)="cerrarFlotante()">
           <i class="bi bi-credit-card"></i>
           <span>Pagos</span>
         </a>
+
       </div>
     </div>
+
   </nav>
 
   <!-- FOOTER -->
   <div class="sidebar-footer">
+
     <a
       class="menu-item"
       routerLink="/configuracion"
       routerLinkActive="activo"
       (click)="cerrarFlotante()">
       <i class="bi bi-gear"></i>
-      <span *ngIf="!colapsado">Configuración</span>
+      <span *ngIf="!colapsado">Configuracion</span>
     </a>
 
     <button
       type="button"
       class="menu-item logout"
       (click)="cerrarSesion()"
-      aria-label="Cerrar sesión"
-    >
+      aria-label="Cerrar sesion">
       <i class="bi bi-box-arrow-left"></i>
-      <span *ngIf="!colapsado">Cerrar sesión</span>
+      <span *ngIf="!colapsado">Cerrar sesion</span>
     </button>
+
   </div>
+
 </aside>

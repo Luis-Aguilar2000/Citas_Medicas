@@ -1,11 +1,6 @@
 ﻿using Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Persistence.Confing
 {
@@ -13,7 +8,17 @@ namespace Persistence.Confing
     {
         public void Configure(EntityTypeBuilder<AtencionDiagnostico> builder)
         {
-            throw new NotImplementedException();
+            builder.HasKey(x => x.AtencionDiagnosticoId);
+
+            builder.HasOne<Atenciones>()
+                .WithMany()
+                .HasForeignKey(x => x.AtencionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne<Diagnosticos>()
+                .WithMany()
+                .HasForeignKey(x => x.DiagnosticoId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

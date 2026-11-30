@@ -17,267 +17,470 @@ namespace Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.19")
+                .HasAnnotation("ProductVersion", "9.0.18")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Domain.Models.Especialidad", b =>
+            modelBuilder.Entity("Domain.Models.Alergias", b =>
                 {
-                    b.Property<int>("IdEspecialidad")
+                    b.Property<int>("AlergiaId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdEspecialidad"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AlergiaId"));
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ExpedienteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reaccion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Severidad")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sustancia")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AlergiaId");
+
+                    b.HasIndex("ExpedienteId");
+
+                    b.ToTable("Alergias");
+                });
+
+            modelBuilder.Entity("Domain.Models.AntecedentesFamiliares", b =>
+                {
+                    b.Property<int>("AntecedenteFamiliarId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AntecedenteFamiliarId"));
+
+                    b.Property<string>("Enfermedad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ExpedienteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Parentesco")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AntecedenteFamiliarId");
+
+                    b.HasIndex("ExpedienteId");
+
+                    b.ToTable("AntecedentesFamiliares");
+                });
+
+            modelBuilder.Entity("Domain.Models.AntecedentesMedicos", b =>
+                {
+                    b.Property<int>("AntecedenteMedicoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AntecedenteMedicoId"));
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ExpedienteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FechaDiagnostico")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TipoAntecedente")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AntecedenteMedicoId");
+
+                    b.HasIndex("ExpedienteId");
+
+                    b.ToTable("AntecedentesMedicos");
+                });
+
+            modelBuilder.Entity("Domain.Models.AtencionDiagnostico", b =>
+                {
+                    b.Property<int>("AtencionDiagnosticoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AtencionDiagnosticoId"));
+
+                    b.Property<int>("AtencionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DiagnosticoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tipo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AtencionDiagnosticoId");
+
+                    b.HasIndex("AtencionId");
+
+                    b.HasIndex("DiagnosticoId");
+
+                    b.ToTable("AtencionDiagnosticos");
+                });
+
+            modelBuilder.Entity("Domain.Models.AtencionSintoma", b =>
+                {
+                    b.Property<int>("AtencionSintomaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AtencionSintomaId"));
+
+                    b.Property<int>("AtencionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Duracion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Intensidad")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SintomaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AtencionSintomaId");
+
+                    b.HasIndex("AtencionId");
+
+                    b.HasIndex("SintomaId");
+
+                    b.ToTable("AtencionSintomas");
+                });
+
+            modelBuilder.Entity("Domain.Models.Atenciones", b =>
+                {
+                    b.Property<int>("AtencionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AtencionId"));
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExpedienteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaAtencion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MedicoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MotivoConsulta")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TipoAtencion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AtencionId");
+
+                    b.ToTable("Atenciones");
+                });
+
+            modelBuilder.Entity("Domain.Models.Diagnosticos", b =>
+                {
+                    b.Property<int>("DiagnosticoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DiagnosticoId"));
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Descripcion")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("Estado")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("FechaRegistro")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("IdEspecialidad");
+                    b.HasKey("DiagnosticoId");
 
-                    b.ToTable("Especialidades");
+                    b.ToTable("Diagnosticos");
                 });
 
-            modelBuilder.Entity("Domain.Models.Medico", b =>
+            modelBuilder.Entity("Domain.Models.ExpedientesClinicos", b =>
                 {
-                    b.Property<int>("IdMedico")
+                    b.Property<int>("ExpedienteId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdMedico"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ExpedienteId"));
 
-                    b.Property<bool>("Estado")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("FechaRegistro")
+                    b.Property<DateTime>("ActualizadoEn")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("FechaSalida")
+                    b.Property<DateTime>("CreadoEn")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("IdUsuario")
-                        .HasColumnType("int");
-
-                    b.Property<string>("NumeroJVPM")
+                    b.Property<string>("Estado")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("IdMedico");
+                    b.Property<DateTime>("FechaApertura")
+                        .HasColumnType("datetime2");
 
-                    b.HasIndex("IdUsuario");
+                    b.Property<string>("NumeroExpediente")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.ToTable("Medicos");
-                });
-
-            modelBuilder.Entity("Domain.Models.MedicoEspecialidad", b =>
-                {
-                    b.Property<int>("IdMedico")
+                    b.Property<int>("PacienteId")
                         .HasColumnType("int");
 
-                    b.Property<int>("IdEspecialidad")
-                        .HasColumnType("int");
+                    b.HasKey("ExpedienteId");
 
-                    b.HasKey("IdMedico", "IdEspecialidad");
-
-                    b.HasIndex("IdEspecialidad");
-
-                    b.ToTable("MedicoEspecialidades");
+                    b.ToTable("ExpedientesClinicos");
                 });
 
-            modelBuilder.Entity("Domain.Models.Permisos", b =>
+            modelBuilder.Entity("Domain.Models.Habitos", b =>
                 {
-                    b.Property<int>("IdPermiso")
+                    b.Property<int>("HabitoId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdPermiso"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HabitoId"));
 
                     b.Property<string>("Descripcion")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("Estado")
-                        .HasColumnType("bit");
+                    b.Property<int>("ExpedienteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Frecuencia")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TipoHabito")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("HabitoId");
+
+                    b.HasIndex("ExpedienteId");
+
+                    b.ToTable("Habitos");
+                });
+
+            modelBuilder.Entity("Domain.Models.NotasMedicas", b =>
+                {
+                    b.Property<int>("NotaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotaId"));
+
+                    b.Property<string>("Analisis")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("AtencionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Objetivo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Plan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Subjetivo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("NotaId");
+
+                    b.HasIndex("AtencionId");
+
+                    b.ToTable("NotasMedicas");
+                });
+
+            modelBuilder.Entity("Domain.Models.SignosVitales", b =>
+                {
+                    b.Property<int>("SignosVitalesId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SignosVitalesId"));
+
+                    b.Property<int>("AtencionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FrecuenciaCardiaca")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FrecuenciaRespiratoria")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Imc")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("Peso")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int?>("PresionDiastolica")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PresionSistolica")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("SaturacionOxigeno")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("Talla")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("Temperatura")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("SignosVitalesId");
+
+                    b.HasIndex("AtencionId");
+
+                    b.ToTable("SignosVitales");
+                });
+
+            modelBuilder.Entity("Domain.Models.Sintomas", b =>
+                {
+                    b.Property<int>("SintomaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SintomaId"));
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("IdPermiso");
+                    b.HasKey("SintomaId");
 
-                    b.ToTable("Permisos");
+                    b.ToTable("Sintomas");
                 });
 
-            modelBuilder.Entity("Domain.Models.Rol", b =>
+            modelBuilder.Entity("Domain.Models.Alergias", b =>
                 {
-                    b.Property<int>("IdRol")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdRol"));
-
-                    b.Property<string>("Descripcion")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("Estado")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("FechaRegistro")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("IdRol");
-
-                    b.ToTable("Roles");
-                });
-
-            modelBuilder.Entity("Domain.Models.RolPermiso", b =>
-                {
-                    b.Property<int>("IdRol")
-                        .HasColumnType("int");
-
-                    b.Property<int>("IdPermiso")
-                        .HasColumnType("int");
-
-                    b.HasKey("IdRol", "IdPermiso");
-
-                    b.HasIndex("IdPermiso");
-
-                    b.ToTable("RolPermisos");
-                });
-
-            modelBuilder.Entity("Domain.Models.SesionUsuario", b =>
-                {
-                    b.Property<int>("IdSesion")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdSesion"));
-
-                    b.Property<bool>("Estado")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("FechaExpiracion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("FechaInicio")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("IdUsuario")
-                        .HasColumnType("int");
-
-                    b.HasKey("IdSesion");
-
-                    b.HasIndex("IdUsuario");
-
-                    b.ToTable("SesionesUsuario");
-                });
-
-            modelBuilder.Entity("Domain.Models.Usuario", b =>
-                {
-                    b.Property<int>("IdUsuario")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdUsuario"));
-
-                    b.Property<string>("Apellidos")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Correo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("Estado")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("FechaRegistro")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("IdRol")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Nombres")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("IdUsuario");
-
-                    b.HasIndex("IdRol");
-
-                    b.ToTable("Usuarios");
-                });
-
-            modelBuilder.Entity("Domain.Models.Medico", b =>
-                {
-                    b.HasOne("Domain.Models.Usuario", null)
+                    b.HasOne("Domain.Models.ExpedientesClinicos", null)
                         .WithMany()
-                        .HasForeignKey("IdUsuario")
+                        .HasForeignKey("ExpedienteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Domain.Models.MedicoEspecialidad", b =>
+            modelBuilder.Entity("Domain.Models.AntecedentesFamiliares", b =>
                 {
-                    b.HasOne("Domain.Models.Especialidad", null)
+                    b.HasOne("Domain.Models.ExpedientesClinicos", null)
                         .WithMany()
-                        .HasForeignKey("IdEspecialidad")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domain.Models.Medico", null)
-                        .WithMany()
-                        .HasForeignKey("IdMedico")
+                        .HasForeignKey("ExpedienteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Domain.Models.RolPermiso", b =>
+            modelBuilder.Entity("Domain.Models.AntecedentesMedicos", b =>
                 {
-                    b.HasOne("Domain.Models.Permisos", null)
+                    b.HasOne("Domain.Models.ExpedientesClinicos", null)
                         .WithMany()
-                        .HasForeignKey("IdPermiso")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domain.Models.Rol", null)
-                        .WithMany()
-                        .HasForeignKey("IdRol")
+                        .HasForeignKey("ExpedienteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Domain.Models.SesionUsuario", b =>
+            modelBuilder.Entity("Domain.Models.AtencionDiagnostico", b =>
                 {
-                    b.HasOne("Domain.Models.Usuario", null)
+                    b.HasOne("Domain.Models.Atenciones", null)
                         .WithMany()
-                        .HasForeignKey("IdUsuario")
+                        .HasForeignKey("AtencionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Models.Diagnosticos", null)
+                        .WithMany()
+                        .HasForeignKey("DiagnosticoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Domain.Models.Usuario", b =>
+            modelBuilder.Entity("Domain.Models.AtencionSintoma", b =>
                 {
-                    b.HasOne("Domain.Models.Rol", null)
+                    b.HasOne("Domain.Models.Atenciones", null)
                         .WithMany()
-                        .HasForeignKey("IdRol")
+                        .HasForeignKey("AtencionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Models.Sintomas", null)
+                        .WithMany()
+                        .HasForeignKey("SintomaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Models.Habitos", b =>
+                {
+                    b.HasOne("Domain.Models.ExpedientesClinicos", null)
+                        .WithMany()
+                        .HasForeignKey("ExpedienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Models.NotasMedicas", b =>
+                {
+                    b.HasOne("Domain.Models.Atenciones", null)
+                        .WithMany()
+                        .HasForeignKey("AtencionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Models.SignosVitales", b =>
+                {
+                    b.HasOne("Domain.Models.Atenciones", null)
+                        .WithMany()
+                        .HasForeignKey("AtencionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

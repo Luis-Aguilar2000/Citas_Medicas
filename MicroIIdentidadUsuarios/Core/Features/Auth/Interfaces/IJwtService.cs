@@ -1,13 +1,14 @@
-﻿using Domain.Models;
+﻿
+using UsuarioModel = Domain.Models.Usuario;
+using RolModel = Domain.Models.Rol;
 
 namespace Core.Features.Auth.Interfaces
 {
     public interface IJwtService
     {
         string GenerarToken(
-            Usuario usuario,
-            Rol rol,
-            DateTime expiracion
-        );
+            UsuarioModel usuario,
+            RolModel rol,
+            DateTime expiracion);
     }
 }

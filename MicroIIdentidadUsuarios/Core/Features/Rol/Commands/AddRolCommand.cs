@@ -1,37 +1,58 @@
+
 using Generics.Interfaces;
 using MediatR;
-using RolPermisoModel = Domain.Models.RolPermiso;
+using RolModel = Domain.Models.Rol;
 
-namespace Core.feature.RolPermiso.Commands
+namespace Core.feature.Rol.Commands
 {
-    public class AddRolPermisoCommand : IRequest<bool>
+    public class AddRolCommand : IRequest<bool>
     {
-        public int IdRol { get; set; }
-        public int IdPermiso { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public string? Descripcion { get; set; }
+        public bool Estado { get; set; }
     }
 
-    public class AddRolPermisoCommandHandler
-        : IRequestHandler<AddRolPermisoCommand, bool>
+    public class AddRolCommandHandler
+        : IRequestHandler<AddRolCommand, bool>
     {
-        private readonly IGenericRepository<RolPermisoModel> _repository;
+        private readonly IGenericRepository<RolModel> _repository;
 
-        public AddRolPermisoCommandHandler(
-            IGenericRepository<RolPermisoModel> repository)
+        public AddRolCommandHandler(
+            IGenericRepository<RolModel> repository)
         {
             _repository = repository;
         }
 
         public async Task<bool> Handle(
-            AddRolPermisoCommand request,
+            AddRolCommand request,
             CancellationToken cancellationToken)
         {
-            var entity = new RolPermisoModel
+            if (string.IsNullOrWhiteSpace(request.Nombre))
+                throw new ArgumentException(
+                    "El nombre del rol es obligatorio.");
+
+            var nombre = request.Nombre.Trim();
+
+            var existente = await _repository.GetOneByAsync(
+                r => r.Nombre.ToLower() == nombre.ToLower(),
+                true,
+                cancellationToken);
+
+            if (existente != null)
+                throw new InvalidOperationException(
+                    "Ya existe un rol con ese nombre.");
+
+            var rol = new RolModel
             {
-                IdRol = request.IdRol,
-                IdPermiso = request.IdPermiso
+                Nombre = nombre,
+                Descripcion = request.Descripcion?.Trim(),
+                Estado = request.Estado,
+                FechaRegistro = DateTime.Now
             };
 
-            await _repository.AddAsync(entity);
+            await _repository.AddAsync(
+                rol,
+                cancellationToken);
 
             return true;
         }

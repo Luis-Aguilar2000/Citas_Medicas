@@ -248,14 +248,18 @@ namespace Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTurno"));
 
-                    b.Property<bool>("Estado")
-                        .HasColumnType("bit");
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("datetime2");
 
                     b.Property<DateOnly>("FechaTurno")
                         .HasColumnType("date");
+
+                    b.Property<int?>("IdCita")
+                        .HasColumnType("int");
 
                     b.Property<int>("IdHorario")
                         .HasColumnType("int");

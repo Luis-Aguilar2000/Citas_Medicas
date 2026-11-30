@@ -1,3 +1,4 @@
+
 using Generics.Interfaces;
 using MediatR;
 using PermisosModel = Domain.Models.Permisos;
@@ -26,10 +27,25 @@ namespace Core.feature.Permisos.Commands
             AddPermisosCommand request,
             CancellationToken cancellationToken)
         {
+            if (string.IsNullOrWhiteSpace(request.Nombre))
+                throw new ArgumentException(
+                    "El nombre del permiso es obligatorio.");
+
+            var nombre = request.Nombre.Trim();
+
+            var existente = await _repository.GetOneByAsync(
+                p => p.Nombre.ToLower() == nombre.ToLower(),
+                true,
+                cancellationToken);
+
+            if (existente != null)
+                throw new InvalidOperationException(
+                    "Ya existe un permiso con ese nombre.");
+
             var entity = new PermisosModel
             {
-                Nombre = request.Nombre,
-                Descripcion = request.Descripcion,
+                Nombre = nombre,
+                Descripcion = request.Descripcion?.Trim(),
                 Estado = request.Estado
             };
 

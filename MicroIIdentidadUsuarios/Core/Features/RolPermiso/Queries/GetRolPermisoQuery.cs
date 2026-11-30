@@ -1,3 +1,4 @@
+
 using Generics.Helpers;
 using Generics.Interfaces;
 using Generics.Models;
@@ -27,14 +28,15 @@ namespace Core.feature.RolPermiso.Queries
             GetRolPermisoQuery request,
             CancellationToken cancellationToken)
         {
-            var filter = !string.IsNullOrEmpty(request.Filter)
-                ? Filter.FromStringExpression<RolPermisoModel>(request.Filter)
+            var filter = !string.IsNullOrWhiteSpace(request.Filter)
+                ? Filter.FromStringExpression<RolPermisoModel>(
+                    request.Filter)
                 : null;
 
             return await _repository.GetPagedAsync(
-                request.PageNumber,
-                request.PageSize,
-                filter,
+                pageNumber: request.PageNumber,
+                pageSize: request.PageSize,
+                filter: filter,
                 cancellationToken: cancellationToken);
         }
     }

@@ -1,4 +1,5 @@
-﻿using Generics.Interfaces;
+﻿
+using Generics.Interfaces;
 using Generics.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,7 +16,11 @@ namespace Persistence
         {
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(
-                    configuration["sql:cx"]
+                    configuration["sql:cx"],
+                    sql => sql.MigrationsHistoryTable(
+                        "__EFMigrationsHistory_TratamientosLab",
+                        "dbo"
+                    )
                 )
             );
 

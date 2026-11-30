@@ -1,14 +1,25 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { GenericCrudService, PagedResult } from '../../generics/generic-crud.service';
+import { PagedResult } from '../../generics/generic-crud.service';
 
 export interface Especialidad {
   idEspecialidad: number;
-  nombreEspecialidad?: string;
-  nombre?: string;
-  descripcion?: string;
-  estado?: boolean;
+  nombre: string;
+  descripcion: string | null;
+  estado: boolean;
+  fechaRegistro: string;
+}
+
+export interface EspecialidadCrear {
+  nombre: string;
+  descripcion: string | null;
+  estado: boolean;
+}
+
+export interface EspecialidadActualizar extends EspecialidadCrear {
+  idEspecialidad: number;
 }
 
 @Injectable({
@@ -27,5 +38,21 @@ export class EspecialidadesService {
     return this.http.get<PagedResult<Especialidad>>(
       `${this.apiUrl}?pageNumber=${pageNumber}&pageSize=${pageSize}`
     );
+  }
+
+  getEspecialidadById(id: number): Observable<Especialidad> {
+    return this.http.get<Especialidad>(`${this.apiUrl}/${id}`);
+  }
+
+  crearEspecialidad(data: EspecialidadCrear): Observable<boolean> {
+    return this.http.post<boolean>(this.apiUrl, data);
+  }
+
+  actualizarEspecialidad(data: EspecialidadActualizar): Observable<boolean> {
+    return this.http.put<boolean>(this.apiUrl, data);
+  }
+
+  eliminarEspecialidad(id: number): Observable<boolean> {
+    return this.http.delete<boolean>(`${this.apiUrl}/${id}`);
   }
 }

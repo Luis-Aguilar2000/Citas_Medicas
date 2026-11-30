@@ -1,0 +1,444 @@
+
+<div class="tabla-contenedor">
+
+  <div class="tabla-header">
+    <div>
+      <h2>Medicos y Especialidades</h2>
+      <p>Administracion de medicos y sus especialidades</p>
+    </div>
+  </div>
+
+  <div class="pestanas">
+    <button
+      [class.activa]="pestana === 'medicos'"
+      (click)="cambiarPestana('medicos')">
+      <i class="bi bi-person-badge"></i>
+      Medicos
+    </button>
+
+    <button
+      [class.activa]="pestana === 'especialidades'"
+      (click)="cambiarPestana('especialidades')">
+      <i class="bi bi-journal-medical"></i>
+      Especialidades
+    </button>
+  </div>
+
+  <div class="contenido-pestana">
+
+    <div class="seccion-header">
+      <div>
+        <h3>{{ pestana === 'medicos' ? 'Medicos registrados' : 'Especialidades registradas' }}</h3>
+        <p>{{ totalRegistros }} registros</p>
+      </div>
+
+      <button
+        class="btn-nuevo"
+        *ngIf="pestana === 'medicos'"
+        (click)="abrirNuevoMedico()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo medico
+      </button>
+
+      <button
+        class="btn-nuevo"
+        *ngIf="pestana === 'especialidades'"
+        (click)="abrirNuevaEspecialidad()">
+        <i class="bi bi-plus-lg"></i>
+        Nueva especialidad
+      </button>
+    </div>
+
+    <div class="filtro-tabla">
+      <input
+        type="text"
+        [(ngModel)]="filtro"
+        (ngModelChange)="buscar()"
+        [placeholder]="pestana === 'medicos' ? 'Buscar medico...' : 'Buscar especialidad...'">
+    </div>
+
+    <div class="tabla-responsive">
+
+      <!-- TABLA DE MEDICOS -->
+      <table class="tabla-datos" *ngIf="pestana === 'medicos'">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>MEDICO</th>
+            <th>NUMERO JVPM</th>
+            <th>ESPECIALIDADES</th>
+            <th>ESTADO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let medico of registrosPaginados">
+            <ng-container *ngIf="$any(medico) as m">
+              <td class="id-registro">{{ m.idMedico }}</td>
+
+              <td>
+                <strong>{{ obtenerNombreUsuario(m.idUsuario) }}</strong>
+              </td>
+
+              <td>{{ m.numeroJVPM }}</td>
+
+              <td>
+                <div class="etiquetas">
+                  <span
+                    class="etiqueta"
+                    *ngFor="let especialidad of obtenerEspecialidades(m.idMedico)">
+                    {{ especialidad.nombre }}
+                  </span>
+
+                  <span *ngIf="obtenerEspecialidades(m.idMedico).length === 0">
+                    Sin asignar
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <span
+                  class="estado"
+                  [class.activo]="m.estado"
+                  [class.inactivo]="!m.estado">
+                  {{ m.estado ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+
+              <td class="columna-acciones">
+                <app-botones-acciones
+                  (ver)="verMedico(m)"
+                  (editar)="editarMedico(m)"
+                  (eliminar)="eliminarMedico(m)">
+                </app-botones-acciones>
+
+                <button
+                  class="btn-asignar"
+                  title="Asignar especialidades"
+                  (click)="abrirAsignacion(m)">
+                  <i class="bi bi-journal-plus"></i>
+                </button>
+              </td>
+            </ng-container>
+          </tr>
+
+          <tr *ngIf="registrosPaginados.length === 0">
+            <td colspan="6" class="sin-datos">
+              No hay medicos registrados
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- TABLA DE ESPECIALIDADES -->
+      <table class="tabla-datos" *ngIf="pestana === 'especialidades'">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>NOMBRE</th>
+            <th>DESCRIPCION</th>
+            <th>ESTADO</th>
+            <th>FECHA REGISTRO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let especialidad of registrosPaginados">
+            <ng-container *ngIf="$any(especialidad) as e">
+              <td class="id-registro">{{ e.idEspecialidad }}</td>
+
+              <td>
+                <strong>{{ e.nombre }}</strong>
+              </td>
+
+              <td>{{ e.descripcion || 'Sin descripcion' }}</td>
+
+              <td>
+                <span
+                  class="estado"
+                  [class.activo]="e.estado"
+                  [class.inactivo]="!e.estado">
+                  {{ e.estado ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+
+              <td>{{ e.fechaRegistro | date:'dd/MM/yyyy' }}</td>
+
+              <td class="columna-acciones">
+                <app-botones-acciones
+                  (ver)="verEspecialidad(e)"
+                  (editar)="editarEspecialidad(e)"
+                  (eliminar)="eliminarEspecialidad(e)">
+                </app-botones-acciones>
+              </td>
+            </ng-container>
+          </tr>
+
+          <tr *ngIf="registrosPaginados.length === 0">
+            <td colspan="6" class="sin-datos">
+              No hay especialidades registradas
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <app-paginacion
+      [paginaActual]="paginaActual"
+      [tamanoPagina]="tamanoPagina"
+      [totalRegistros]="totalRegistros"
+      [totalPaginas]="totalPaginas"
+      [nombreRegistros]="pestana"
+      (paginaCambiada)="cambiarPagina($event)"
+      (tamanoPaginaCambiado)="cambiarTamanoPagina($event)">
+    </app-paginacion>
+
+  </div>
+</div>
+
+<!-- FORMULARIO DE MEDICO -->
+<div class="overlay" *ngIf="mostrarFormulario && pestana === 'medicos'">
+  <div class="modal-rol">
+
+    <div class="modal-header">
+      <div class="modal-marca">
+        <span class="mini-logo">
+          <i class="bi bi-person-badge"></i>
+        </span>
+        Administracion de medicos
+      </div>
+
+      <button class="btn-cerrar" (click)="cerrarFormulario()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <h2>
+      {{ modoFormulario === 'nuevo' ? 'Registrar medico' : modoFormulario === 'editar' ? 'Editar medico' : 'Informacion del medico' }}
+    </h2>
+
+    <p class="subtitulo">Datos del profesional medico</p>
+
+    <form class="formulario" (ngSubmit)="guardarMedico()">
+
+      <div class="campo">
+        <label>Usuario asociado</label>
+
+        <select
+          [(ngModel)]="medicoFormulario.idUsuario"
+          name="idUsuario"
+          required
+          [disabled]="modoFormulario === 'ver' || guardando">
+
+          <option [ngValue]="0">Seleccione un usuario</option>
+
+          <option
+            *ngFor="let usuario of usuarios()"
+            [ngValue]="usuario.idUsuario">
+            {{ usuario.nombres }} {{ usuario.apellidos }} - {{ usuario.correo }}
+          </option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Numero JVPM</label>
+
+        <input
+          type="text"
+          [(ngModel)]="medicoFormulario.numeroJVPM"
+          name="numeroJVPM"
+          required
+          [disabled]="modoFormulario === 'ver' || guardando">
+      </div>
+
+      <div class="campo">
+        <label>Estado</label>
+
+        <select
+          [(ngModel)]="medicoFormulario.estado"
+          name="estado"
+          [disabled]="modoFormulario === 'ver' || guardando">
+          <option [ngValue]="true">Activo</option>
+          <option [ngValue]="false">Inactivo</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Fecha de salida</label>
+
+        <input
+          type="date"
+          [(ngModel)]="medicoFormulario.fechaSalida"
+          name="fechaSalida"
+          [disabled]="modoFormulario === 'ver' || guardando">
+      </div>
+
+      <div class="acciones">
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarFormulario()">
+          Cerrar
+        </button>
+
+        <button
+          *ngIf="modoFormulario !== 'ver'"
+          type="submit"
+          class="btn-guardar"
+          [disabled]="guardando">
+          <i class="bi bi-save"></i>
+          {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- FORMULARIO DE ESPECIALIDAD -->
+<div class="overlay" *ngIf="mostrarFormulario && pestana === 'especialidades'">
+  <div class="modal-rol">
+
+    <div class="modal-header">
+      <div class="modal-marca">
+        <span class="mini-logo">
+          <i class="bi bi-journal-medical"></i>
+        </span>
+        Administracion de especialidades
+      </div>
+
+      <button class="btn-cerrar" (click)="cerrarFormulario()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <h2>
+      {{ modoFormulario === 'nuevo' ? 'Registrar especialidad' : modoFormulario === 'editar' ? 'Editar especialidad' : 'Informacion de especialidad' }}
+    </h2>
+
+    <p class="subtitulo">Datos de la especialidad medica</p>
+
+    <form class="formulario" (ngSubmit)="guardarEspecialidad()">
+
+      <div class="campo">
+        <label>Nombre</label>
+
+        <input
+          type="text"
+          [(ngModel)]="especialidadFormulario.nombre"
+          name="nombre"
+          required
+          [disabled]="modoFormulario === 'ver' || guardando">
+      </div>
+
+      <div class="campo">
+        <label>Descripcion</label>
+
+        <textarea
+          rows="3"
+          [(ngModel)]="especialidadFormulario.descripcion"
+          name="descripcion"
+          [disabled]="modoFormulario === 'ver' || guardando">
+        </textarea>
+      </div>
+
+      <div class="campo">
+        <label>Estado</label>
+
+        <select
+          [(ngModel)]="especialidadFormulario.estado"
+          name="estado"
+          [disabled]="modoFormulario === 'ver' || guardando">
+          <option [ngValue]="true">Activo</option>
+          <option [ngValue]="false">Inactivo</option>
+        </select>
+      </div>
+
+      <div class="acciones">
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarFormulario()">
+          Cerrar
+        </button>
+
+        <button
+          *ngIf="modoFormulario !== 'ver'"
+          type="submit"
+          class="btn-guardar"
+          [disabled]="guardando">
+          <i class="bi bi-save"></i>
+          {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- ASIGNACION DE ESPECIALIDADES -->
+<div class="overlay" *ngIf="mostrarAsignacion">
+  <div class="modal-rol">
+
+    <div class="modal-header">
+      <div class="modal-marca">
+        <span class="mini-logo">
+          <i class="bi bi-journal-plus"></i>
+        </span>
+        Asignacion de especialidades
+      </div>
+
+      <button
+        class="btn-cerrar"
+        (click)="cerrarAsignacion()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <h2>Especialidades del medico</h2>
+
+    <p class="subtitulo">
+      {{ medicoSeleccionado ? obtenerNombreUsuario(medicoSeleccionado.idUsuario) : '' }}
+    </p>
+
+    <div class="lista-permisos">
+      <label
+        class="permiso-item"
+        *ngFor="let especialidad of especialidades()">
+
+        <input
+          type="checkbox"
+          [checked]="especialidadesSeleccionadas.includes(especialidad.idEspecialidad)"
+          [disabled]="!especialidad.estado || guardando"
+          (change)="cambiarEspecialidadSeleccionada(especialidad.idEspecialidad, $any($event.target).checked)">
+
+        <span class="permiso-info">
+          <strong>{{ especialidad.nombre }}</strong>
+          <small>{{ especialidad.descripcion || 'Sin descripcion' }}</small>
+        </span>
+      </label>
+    </div>
+
+    <div class="acciones">
+      <button
+        type="button"
+        class="btn-cancelar"
+        (click)="cerrarAsignacion()">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn-guardar"
+        [disabled]="guardando"
+        (click)="guardarAsignacion()">
+        <i class="bi bi-save"></i>
+        {{ guardando ? 'Guardando...' : 'Guardar asignacion' }}
+      </button>
+    </div>
+
+  </div>
+</div>

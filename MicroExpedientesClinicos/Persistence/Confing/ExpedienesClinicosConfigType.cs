@@ -1,11 +1,6 @@
 ﻿using Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Persistence.Confing
 {
@@ -13,7 +8,16 @@ namespace Persistence.Confing
     {
         public void Configure(EntityTypeBuilder<ExpedientesClinicos> builder)
         {
-            throw new NotImplementedException();
+            builder.HasKey(x => x.ExpedienteId);
+
+            builder.Property(x => x.NumeroExpediente).IsRequired();
+            builder.Property(x => x.Estado).IsRequired();
+
+            builder.Property(x => x.FechaApertura).IsRequired();
+            builder.Property(x => x.CreadoEn).IsRequired();
+            builder.Property(x => x.ActualizadoEn).IsRequired();
+
+            // PacienteId pertenece a PacientesAgendas.
         }
     }
 }

@@ -1,119 +1,104 @@
 ﻿
 using Core.Features.Auth.DTOs;
 using Core.Features.Auth.Interfaces;
-using Domain.Models;
 using Generics.Interfaces;
 using MediatR;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
+using UsuarioModel = Domain.Models.Usuario;
+using RolModel = Domain.Models.Rol;
 
 namespace Core.Features.Auth.Commands.Login
 {
     public class LoginCommandHandler
         : IRequestHandler<LoginCommand, LoginResponseDto>
     {
-        private readonly IGenericRepository<Usuario> _usuarioRepository;
-        private readonly IGenericRepository<Rol> _rolRepository;
+        private readonly IGenericRepository<UsuarioModel> _usuarioRepository;
+        private readonly IGenericRepository<RolModel> _rolRepository;
         private readonly IJwtService _jwtService;
         private readonly IPasswordService _passwordService;
-        private readonly ILogger<LoginCommandHandler> _logger;
+        private readonly IConfiguration _configuration;
 
         public LoginCommandHandler(
-            IGenericRepository<Usuario> usuarioRepository,
-            IGenericRepository<Rol> rolRepository,
+            IGenericRepository<UsuarioModel> usuarioRepository,
+            IGenericRepository<RolModel> rolRepository,
             IJwtService jwtService,
             IPasswordService passwordService,
-            ILogger<LoginCommandHandler> logger)
+            IConfiguration configuration)
         {
             _usuarioRepository = usuarioRepository;
             _rolRepository = rolRepository;
             _jwtService = jwtService;
             _passwordService = passwordService;
-            _logger = logger;
+            _configuration = configuration;
         }
 
         public async Task<LoginResponseDto> Handle(
             LoginCommand command,
             CancellationToken cancellationToken)
         {
+            if (string.IsNullOrWhiteSpace(command.Correo) ||
+                string.IsNullOrWhiteSpace(command.Password))
+            {
+                throw new UnauthorizedAccessException(
+                    "Correo o contraseña incorrectos.");
+            }
+
             var correo = command.Correo.Trim();
 
-            // 1. Buscar usuario
             var usuario = await _usuarioRepository.GetOneByAsync(
                 x => x.Correo == correo,
                 true,
-                cancellationToken
-            );
-
-            _logger.LogInformation(
-                "Login: usuario encontrado = {Encontrado}",
-                usuario != null
-            );
+                cancellationToken);
 
             if (usuario == null)
             {
                 throw new UnauthorizedAccessException(
-                    "Correo o contraseña incorrectos."
-                );
+                    "Correo o contraseña incorrectos.");
             }
-
-            // 2. Verificar estado
-            _logger.LogInformation(
-                "Login: usuario activo = {Estado}",
-                usuario.Estado
-            );
 
             if (!usuario.Estado)
             {
                 throw new UnauthorizedAccessException(
-                    "El usuario se encuentra inactivo."
-                );
+                    "El usuario se encuentra inactivo.");
             }
 
-            // 3. Verificar contraseña
             var passwordValido = _passwordService.VerifyPassword(
                 command.Password,
-                usuario.PasswordHash
-            );
-
-            _logger.LogInformation(
-                "Login: contraseña válida = {Valida}",
-                passwordValido
-            );
+                usuario.PasswordHash);
 
             if (!passwordValido)
             {
                 throw new UnauthorizedAccessException(
-                    "Correo o contraseña incorrectos."
-                );
+                    "Correo o contraseña incorrectos.");
             }
 
-            // 4. Obtener rol
             var rol = await _rolRepository.GetOneByAsync(
                 x => x.IdRol == usuario.IdRol,
                 true,
-                cancellationToken
-            );
+                cancellationToken);
 
-            _logger.LogInformation(
-                "Login: rol encontrado = {Encontrado}",
-                rol != null
-            );
-
-            if (rol == null)
+            if (rol == null || !rol.Estado)
             {
-                throw new Exception(
-                    "El usuario no tiene un rol válido."
-                );
+                throw new UnauthorizedAccessException(
+                    "El rol del usuario no está disponible.");
             }
 
-            // 5. Generar JWT
-            var expiracion = DateTime.UtcNow.AddHours(1);
+            var minutosExpiracion =
+                _configuration.GetValue<int>("Jwt:ExpirationMinutes");
+
+            if (minutosExpiracion <= 0)
+            {
+                throw new InvalidOperationException(
+                    "La expiración del JWT no está configurada correctamente.");
+            }
+
+            var expiracion = DateTime.UtcNow.AddMinutes(
+                minutosExpiracion);
 
             var token = _jwtService.GenerarToken(
                 usuario,
                 rol,
-                expiracion
-            );
+                expiracion);
 
             return new LoginResponseDto
             {

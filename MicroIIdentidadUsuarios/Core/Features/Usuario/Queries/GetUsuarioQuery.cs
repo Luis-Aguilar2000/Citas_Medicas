@@ -1,3 +1,4 @@
+using Core.Features.Usuario.DTOs;
 using Generics.Helpers;
 using Generics.Interfaces;
 using Generics.Models;
@@ -8,12 +9,12 @@ namespace Core.feature.Usuario.Queries
 {
     public class GetUsuarioQuery
         : RequestParametersGets,
-          IRequest<PagedResult<UsuarioModel>>
+          IRequest<PagedResult<UsuarioDto>>
     {
     }
 
     public class GetUsuarioQueryHandler
-        : IRequestHandler<GetUsuarioQuery, PagedResult<UsuarioModel>>
+        : IRequestHandler<GetUsuarioQuery, PagedResult<UsuarioDto>>
     {
         private readonly IGenericRepository<UsuarioModel> _repository;
 
@@ -23,21 +24,40 @@ namespace Core.feature.Usuario.Queries
             _repository = repository;
         }
 
-        public async Task<PagedResult<UsuarioModel>> Handle(
+        public async Task<PagedResult<UsuarioDto>> Handle(
             GetUsuarioQuery request,
             CancellationToken cancellationToken)
         {
-            var filter = !string.IsNullOrEmpty(request.Filter)
+            var filter = !string.IsNullOrWhiteSpace(request.Filter)
                 ? Filter.FromStringExpression<UsuarioModel>(
                     request.Filter)
                 : null;
 
-            return await _repository.GetPagedAsync(
+            var resultado = await _repository.GetPagedAsync(
                 pageNumber: request.PageNumber,
                 pageSize: request.PageSize,
                 filter: filter,
                 cancellationToken: cancellationToken
             );
+
+            return new PagedResult<UsuarioDto>
+            {
+                Data = resultado.Data.Select(u => new UsuarioDto
+                {
+                    IdUsuario = u.IdUsuario,
+                    Nombres = u.Nombres,
+                    Apellidos = u.Apellidos,
+                    Correo = u.Correo,
+                    IdRol = u.IdRol,
+                    Estado = u.Estado,
+                    FechaRegistro = u.FechaRegistro
+                }).ToList(),
+
+                TotalRecords = resultado.TotalRecords,
+                TotalPages = resultado.TotalPages,
+                CurrentPage = resultado.CurrentPage,
+                PageSize = resultado.PageSize
+            };
         }
     }
 }

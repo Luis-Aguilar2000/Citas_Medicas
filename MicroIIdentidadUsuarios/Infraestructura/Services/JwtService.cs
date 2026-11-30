@@ -1,10 +1,12 @@
-﻿using Core.Features.Auth.Interfaces;
-using Domain.Models;
+﻿
+using Core.Features.Auth.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using UsuarioModel = Domain.Models.Usuario;
+using RolModel = Domain.Models.Rol;
 
 namespace Infraestructura.Services
 {
@@ -18,12 +20,13 @@ namespace Infraestructura.Services
         }
 
         public string GenerarToken(
-            Usuario usuario,
-            Rol rol,
+            UsuarioModel usuario,
+            RolModel rol,
             DateTime expiracion)
         {
             var key = _configuration["Jwt:Key"]
-                ?? throw new Exception("La clave JWT no está configurada.");
+                ?? throw new Exception(
+                    "La clave JWT no está configurada.");
 
             var issuer = _configuration["Jwt:Issuer"];
             var audience = _configuration["Jwt:Audience"];
@@ -32,41 +35,34 @@ namespace Infraestructura.Services
             {
                 new Claim(
                     ClaimTypes.NameIdentifier,
-                    usuario.IdUsuario.ToString()
-                ),
+                    usuario.IdUsuario.ToString()),
 
                 new Claim(
                     ClaimTypes.Email,
-                    usuario.Correo
-                ),
+                    usuario.Correo),
 
                 new Claim(
                     ClaimTypes.Name,
-                    $"{usuario.Nombres} {usuario.Apellidos}"
-                ),
+                    $"{usuario.Nombres} {usuario.Apellidos}"),
 
                 new Claim(
                     ClaimTypes.Role,
-                    rol.Nombre
-                )
+                    rol.Nombre)
             };
 
             var securityKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(key)
-            );
+                Encoding.UTF8.GetBytes(key));
 
             var credentials = new SigningCredentials(
                 securityKey,
-                SecurityAlgorithms.HmacSha256
-            );
+                SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
                 issuer: issuer,
                 audience: audience,
                 claims: claims,
                 expires: expiracion,
-                signingCredentials: credentials
-            );
+                signingCredentials: credentials);
 
             return new JwtSecurityTokenHandler()
                 .WriteToken(token);

@@ -1,11 +1,6 @@
 ﻿using Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Persistence.Confing
 {
@@ -13,7 +8,15 @@ namespace Persistence.Confing
     {
         public void Configure(EntityTypeBuilder<Atenciones> builder)
         {
-            throw new NotImplementedException();
+            builder.HasKey(x => x.AtencionId);
+
+            builder.Property(x => x.TipoAtencion).IsRequired();
+            builder.Property(x => x.MotivoConsulta).IsRequired();
+
+            builder.Property(x => x.FechaAtencion).IsRequired();
+            builder.Property(x => x.CreadoEn).IsRequired();
+
+            // MedicoId pertenece a IdentidadUsuarios.
         }
     }
 }

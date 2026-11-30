@@ -1,3 +1,4 @@
+
 using API.Middlewares;
 using Core.Facturacion;
 using Infraestructura;
@@ -38,7 +39,9 @@ try
     builder.Services.AddOpenApi();
 
     builder.Services.AddCore(builder.Configuration);
-    builder.Services.AddPersistence();
+
+    builder.Services.AddPersistence(builder.Configuration);
+
     builder.Services.AddExternals(builder.Configuration);
 
     var app = builder.Build();

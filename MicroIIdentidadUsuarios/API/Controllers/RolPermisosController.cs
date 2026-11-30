@@ -1,11 +1,14 @@
+
 using Core.feature.RolPermiso.Commands;
 using Core.feature.RolPermiso.Queries;
 using Generics.Models;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     [Route("[controller]")]
     [ApiController]
     public class RolPermisosController : ControllerBase
@@ -21,12 +24,13 @@ namespace API.Controllers
         public async Task<IActionResult> Get(
             [FromQuery] RequestParametersGets request)
         {
-            var result = await _mediator.Send(new GetRolPermisoQuery
-            {
-                PageNumber = request.PageNumber,
-                PageSize = request.PageSize,
-                Filter = request.Filter
-            });
+            var result = await _mediator.Send(
+                new GetRolPermisoQuery
+                {
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    Filter = request.Filter
+                });
 
             return Ok(result);
         }
@@ -43,7 +47,9 @@ namespace API.Controllers
                     IdPermiso = idPermiso
                 });
 
-            return result == null ? NotFound() : Ok(result);
+            return result == null
+                ? NotFound()
+                : Ok(result);
         }
 
         [HttpPost]

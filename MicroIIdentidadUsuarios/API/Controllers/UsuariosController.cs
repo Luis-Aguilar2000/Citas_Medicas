@@ -1,5 +1,7 @@
+
 using Core.feature.Usuario.Commands;
 using Core.feature.Usuario.Queries;
+using Core.Features.Usuario.DTOs;
 using Generics.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -19,68 +21,89 @@ namespace API.Controllers
             _mediator = mediator;
         }
 
+        // GET - LISTAR USUARIOS
         [HttpGet]
-        public async Task<IActionResult> Get(
-            [FromQuery] RequestParametersGets request)
+        public async Task<ActionResult<PagedResult<UsuarioDto>>> Get(
+            [FromQuery] RequestParametersGets request,
+            CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetUsuarioQuery
-            {
-                PageNumber = request.PageNumber,
-                PageSize = request.PageSize,
-                Filter = request.Filter
-            });
+            var result = await _mediator.Send(
+                new GetUsuarioQuery
+                {
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    Filter = request.Filter
+                },
+                cancellationToken);
 
             return Ok(result);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        // GET - USUARIO POR ID
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<UsuarioDto>> GetById(
+            int id,
+            CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(
                 new GetUsuarioByIdQuery
                 {
                     IdUsuario = id
-                }
-            );
+                },
+                cancellationToken);
 
-            return result == null
-                ? NotFound()
-                : Ok(result);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Post(
-            [FromBody] AddUsuarioCommand command)
-        {
-            var result = await _mediator.Send(command);
+            if (result == null)
+                return NotFound();
 
             return Ok(result);
         }
 
-        [HttpPut]
-        public async Task<IActionResult> Put(
-            [FromBody] UpdateUsuarioCommand command)
+        // POST - REGISTRAR
+        [HttpPost]
+        public async Task<IActionResult> Post(
+            [FromBody] AddUsuarioCommand command,
+            CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(command);
+            var result = await _mediator.Send(
+                command,
+                cancellationToken);
 
-            return result
-                ? Ok(result)
-                : NotFound();
+            return Ok(result);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        // PUT - ACTUALIZAR
+        [HttpPut]
+        public async Task<IActionResult> Put(
+            [FromBody] UpdateUsuarioCommand command,
+            CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(
+                command,
+                cancellationToken);
+
+            if (!result)
+                return NotFound();
+
+            return Ok(true);
+        }
+
+        // DELETE - ELIMINAR
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(
+            int id,
+            CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(
                 new DeleteUsuarioCommand
                 {
                     IdUsuario = id
-                }
-            );
+                },
+                cancellationToken);
 
-            return result
-                ? Ok(result)
-                : NotFound();
+            if (!result)
+                return NotFound();
+
+            return Ok(true);
         }
     }
 }

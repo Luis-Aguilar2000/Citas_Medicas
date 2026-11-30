@@ -1,6 +1,10 @@
+
 using Core;
+using Core.Features.Authorization.Handlers;
+using Core.Features.Authorization.Requirements;
 using Infraestructura;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Persistence;
 using System.Text;
@@ -17,7 +21,7 @@ builder.Services.AddPersistence();
 // Infraestructura
 builder.Services.AddInfraestructura();
 
-// CORS - Permitir el frontend Angular
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularPolicy", policy =>
@@ -74,7 +78,22 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+// AUTORIZACIÓN DINÁMICA
+builder.Services.AddScoped<
+    IAuthorizationHandler,
+    PermissionAuthorizationHandler>();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Citas.Crear", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+
+        policy.AddRequirements(
+            new PermissionRequirement("Citas.Crear")
+        );
+    });
+});
 
 // Controllers
 builder.Services.AddControllers();

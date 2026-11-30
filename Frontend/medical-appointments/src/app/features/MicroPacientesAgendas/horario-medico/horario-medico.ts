@@ -234,11 +234,9 @@ export class HorarioMedico implements OnInit {
       e => Number(e.idEspecialidad) === Number(idEspecialidad)
     );
 
-    return especialidad
-      ? especialidad.nombreEspecialidad ||
-        especialidad.nombre ||
-        `Especialidad #${idEspecialidad}`
-      : `Especialidad #${idEspecialidad}`;
+return especialidad
+  ? especialidad.nombre || `Especialidad #${idEspecialidad}`
+  : `Especialidad #${idEspecialidad}`;
   }
 
   obtenerNombreConsultorio(idConsultorio: number): string {

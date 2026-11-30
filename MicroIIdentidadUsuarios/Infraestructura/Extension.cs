@@ -1,4 +1,5 @@
 ﻿using Core.Features.Auth.Interfaces;
+using Core.Features.Authorization.Interfaces;
 using Infraestructura.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,8 @@ namespace Infraestructura
             services.AddScoped<IJwtService, JwtService>();
 
             services.AddScoped<IPasswordService, PasswordService>();
+
+            services.AddScoped<IPermissionService, PermissionService>();
 
             return services;
         }

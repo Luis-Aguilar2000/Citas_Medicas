@@ -1,4 +1,5 @@
-﻿using Generics.Interfaces;
+﻿
+using Generics.Interfaces;
 using Generics.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,8 +22,14 @@ namespace Persistence
                     .GetService<IConfiguration>(provider)!;
             }
 
-            services.AddDbContext<ApplicationDbContext>(
-                opt => opt.UseSqlServer(configuration["sql:cx"])
+            services.AddDbContext<ApplicationDbContext>(opt =>
+                opt.UseSqlServer(
+                    configuration["sql:cx"],
+                    sql => sql.MigrationsHistoryTable(
+                        "__EFMigrationsHistory_IdentidadUsuarios",
+                        "dbo"
+                    )
+                )
             );
 
             services.AddScoped<DbContext>(provider =>

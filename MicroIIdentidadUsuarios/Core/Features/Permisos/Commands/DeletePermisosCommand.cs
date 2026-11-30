@@ -1,3 +1,4 @@
+
 using Generics.Interfaces;
 using MediatR;
 using PermisosModel = Domain.Models.Permisos;
@@ -24,12 +25,22 @@ namespace Core.feature.Permisos.Commands
             DeletePermisosCommand request,
             CancellationToken cancellationToken)
         {
-            var entity = await _repository.GetByIdAsync(request.IdPermiso);
+            if (request.IdPermiso <= 0)
+                throw new ArgumentException("El permiso no es válido.");
+
+            var entity = await _repository.GetByIdAsync(
+                request.IdPermiso,
+                cancellationToken);
 
             if (entity == null)
                 return false;
 
-            await _repository.DeleteAsync(entity);
+            if (!entity.Estado)
+                return true;
+
+            entity.Estado = false;
+
+            await _repository.UpdateAsync(entity);
 
             return true;
         }

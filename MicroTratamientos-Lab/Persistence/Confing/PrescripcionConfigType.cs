@@ -1,19 +1,25 @@
 ﻿using Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Persistence.Confing
 {
-    public class PrescripcionConfigType: IEntityTypeConfiguration<Prescripcion>
+    public class PrescripcionConfigType : IEntityTypeConfiguration<Prescripcion>
     {
         public void Configure(EntityTypeBuilder<Prescripcion> builder)
         {
             builder.HasKey(x => x.IdPrescripcion);
+
+            builder.Property(x => x.FechaEmision)
+                .IsRequired();
+
+            builder.Property(x => x.Estado)
+                .IsRequired();
+
+            builder.HasMany(x => x.Detalles)
+                .WithOne(x => x.Prescripcion)
+                .HasForeignKey(x => x.IdPrescripcion)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

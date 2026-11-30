@@ -1,4 +1,5 @@
-﻿using Generics.Interfaces;
+﻿
+using Generics.Interfaces;
 using Generics.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -10,24 +11,17 @@ namespace Persistence.Facturacion
     public static class Extension
     {
         public static IServiceCollection AddPersistence(
-            this IServiceCollection services)
+            this IServiceCollection services,
+            IConfiguration configuration)
         {
-            IConfiguration configuration;
-
-            using (ServiceProvider provider =
-                services.BuildServiceProvider())
-            {
-                configuration =
-                    ServiceProviderServiceExtensions
-                    .GetService<IConfiguration>(provider)!;
-            }
-
-            services.AddDbContext<ApplicationDbContext>(
-                opt => opt.UseSqlServer(
+            services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer(
                     configuration["sql:cx"],
                     sqlOptions =>
                         sqlOptions.MigrationsHistoryTable(
-                            "__EFMigrationsHistory_Facturacion")
+                            "__EFMigrationsHistory_Facturacion",
+                            "dbo"
+                        )
                 )
             );
 

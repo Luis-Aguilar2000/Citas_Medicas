@@ -392,9 +392,7 @@ export class AgendaCitas implements OnInit {
       e => Number(e.idEspecialidad) === Number(id)
     );
 
-    return especialidad?.nombreEspecialidad
-      || especialidad?.nombre
-      || `Especialidad #${id}`;
+return especialidad?.nombre || `Especialidad #${id}`;
   }
 
   consultarHorariosDisponibles(): void {

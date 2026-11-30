@@ -10,9 +10,18 @@ namespace Persistence.Confing
         {
             builder.HasKey(x => x.IdCatalogoEstudio);
 
+            builder.Property(x => x.Codigo).IsRequired();
+            builder.Property(x => x.NombreEstudio).IsRequired();
+            builder.Property(x => x.Categoria).IsRequired();
+
             builder.Property(x => x.Precio)
-                .HasColumnType("decimal(10,2)")
+                .HasPrecision(10, 2)
                 .IsRequired();
+
+            builder.HasMany(x => x.SolicitudEstudioDetalles)
+                .WithOne(x => x.CatalogoEstudio)
+                .HasForeignKey(x => x.IdCatalogoEstudio)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
